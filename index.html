@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Score Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #7c6dfa;
+    --accent2: #fa6d9a;
+    --accent3: #6dfacc;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --success: #6dfacc;
+    --warn: #fad96d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124, 109, 250, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124, 109, 250, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glowing orbs */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,109,250,0.08) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .orb2 {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(250,109,154,0.06) 0%, transparent 70%);
+    bottom: -150px;
+    left: -150px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(124,109,250,0.3);
+    padding: 0.3rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 1.2rem;
+    background: rgba(124,109,250,0.07);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e8e8f0 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Search Card */
+  .search-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .search-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .input-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.85rem 1.1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,109,250,0.15);
+  }
+
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.85rem 1.5rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(124,109,250,0.4);
+    background: #9585fc;
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Loading */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* Error */
+  .error-box {
+    display: none;
+    background: rgba(250,109,154,0.08);
+    border: 1px solid rgba(250,109,154,0.3);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--accent2);
+    letter-spacing: 0.03em;
+    animation: shake 0.3s ease;
+  }
+
+  /* Result Card */
+  .result-card {
+    display: none;
+    margin-top: 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    position: relative;
+  }
+
+  .result-header {
+    background: linear-gradient(135deg, rgba(124,109,250,0.15), rgba(250,109,154,0.1));
+    padding: 1.4rem 1.8rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .student-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .student-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  .grade-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+  }
+
+  .stat {
+    padding: 1.4rem 1.5rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .stat:last-child { border-right: none; }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  /* Score bar */
+  .score-bar-section {
+    padding: 1.2rem 1.8rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.6rem;
+  }
+
+  .bar-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Remarks */
+  .remarks-section {
+    padding: 1.2rem 1.8rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .remarks-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .remarks-text {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.6;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border-radius: 8px;
+    border-left: 2px solid var(--accent3);
+  }
+
+  /* Hint text */
+  .hint {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); }
+    .stat:last-child { border-bottom: none; }
+    .input-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="orb2"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="badge">▸ IIT Patna · AIML Programme</div>
+    <h1>Student Score Portal</h1>
+    <p class="subtitle">// Enter your student code to retrieve results</p>
+  </div>
+
+  <div class="search-card">
+    <label class="input-label" for="studentInput">Student Code</label>
+    <div class="input-row">
+      <input
+        type="text"
+        id="studentInput"
+        placeholder="e.g. iitp_aiml_25061..."
+        autocomplete="off"
+        spellcheck="false"
+        onkeydown="if(event.key==='Enter') lookupStudent()"
+      />
+      <button class="btn" onclick="lookupStudent()" id="searchBtn">Search →</button>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div class="loading" id="loadingBox">
+    <div class="spinner"></div>
+    Fetching results...
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div>
+        <div class="student-id" id="resCode"></div>
+        <div class="student-name">Score Details</div>
+      </div>
+      <div class="grade-badge" id="gradeBadge"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Raw Score</div>
+        <div class="stat-value" id="resScore" style="color: var(--accent)">—</div>
+        <div class="stat-sub">out of 100</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Score /10</div>
+        <div class="stat-value" id="resScore10" style="color: var(--accent2)">—</div>
+        <div class="stat-sub">normalised</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Grade</div>
+        <div class="stat-value" id="resGrade" style="color: var(--accent3)">—</div>
+        <div class="stat-sub">performance</div>
+      </div>
+    </div>
+
+    <div class="score-bar-section">
+      <div class="bar-label">
+        <span>Performance</span>
+        <span id="barPct">0%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+    </div>
+
+    <div class="remarks-section">
+      <div class="remarks-label">Remarks</div>
+      <div class="remarks-text" id="resRemarks">—</div>
+    </div>
+  </div>
+
+  <p class="hint">Data is fetched live · Results are read-only</p>
+</div>
+
+<script>
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQdQOSejyETbph_AfwnF3OVQo8up29ow3mqYi9FxwRMdWCimc_C6mFY-Mn8Lvnk6WN62hk2y7hW2j_9/pub?output=csv';
+
+let cachedData = null;
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).map(line => {
+    // Handle quoted fields
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let ch of line) {
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    cols.push(cur.trim());
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (cols[i] || '').replace(/^"|"$/g,'').trim());
+    return obj;
+  });
+}
+
+async function loadData() {
+  if (cachedData) return cachedData;
+  const res = await fetch(CSV_URL);
+  if (!res.ok) throw new Error('Failed to fetch data');
+  const text = await res.text();
+  cachedData = parseCSV(text);
+  return cachedData;
+}
+
+function getGrade(score10) {
+  const s = parseFloat(score10);
+  if (s >= 9) return { label: 'A+', color: '#6dfacc' };
+  if (s >= 8) return { label: 'A', color: '#6dfacc' };
+  if (s >= 7) return { label: 'B', color: '#7c6dfa' };
+  if (s >= 6) return { label: 'C', color: '#fad96d' };
+  if (s >= 5) return { label: 'D', color: '#fa6d9a' };
+  return { label: 'F', color: '#ff4444' };
+}
+
+async function lookupStudent() {
+  const input = document.getElementById('studentInput').value.trim();
+  const errorBox = document.getElementById('errorBox');
+  const loadingBox = document.getElementById('loadingBox');
+  const resultCard = document.getElementById('resultCard');
+  const searchBtn = document.getElementById('searchBtn');
+
+  errorBox.style.display = 'none';
+  resultCard.style.display = 'none';
+
+  if (!input) {
+    errorBox.textContent = '⚠ Please enter a student code.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  loadingBox.style.display = 'block';
+  searchBtn.disabled = true;
+
+  try {
+    const data = await loadData();
+
+    // Find the student - case-insensitive, partial match
+    const row = data.find(r => {
+      const code = (r['Student Code'] || '').toLowerCase();
+      return code === input.toLowerCase() || code.includes(input.toLowerCase());
+    });
+
+    loadingBox.style.display = 'none';
+
+    if (!row) {
+      errorBox.textContent = `✕ No record found for "${input}". Please check the student code and try again.`;
+      errorBox.style.display = 'block';
+    } else {
+      const score = row['Score'] || '—';
+      const score10 = row['Score out of 10'] || '—';
+      const remarks = row['Remarks'] || 'No remarks available.';
+      const code = row['Student Code'] || input;
+
+      const grade = getGrade(score10);
+      const pct = Math.min(100, Math.round((parseFloat(score10) / 10) * 100));
+
+      document.getElementById('resCode').textContent = code;
+      document.getElementById('resScore').textContent = score;
+      document.getElementById('resScore10').textContent = score10;
+      document.getElementById('resGrade').textContent = grade.label;
+      document.getElementById('resGrade').style.color = grade.color;
+      document.getElementById('resRemarks').textContent = remarks;
+      document.getElementById('barPct').textContent = pct + '%';
+      document.getElementById('gradeBadge').textContent = grade.label;
+      document.getElementById('gradeBadge').style.background = grade.color + '22';
+      document.getElementById('gradeBadge').style.color = grade.color;
+
+      resultCard.style.display = 'block';
+
+      // Animate bar
+      setTimeout(() => {
+        document.getElementById('barFill').style.width = pct + '%';
+      }, 50);
+    }
+  } catch (err) {
+    loadingBox.style.display = 'none';
+    errorBox.textContent = '✕ Error loading data. Please try again.';
+    errorBox.style.display = 'block';
+  }
+
+  searchBtn.disabled = false;
+}
+</script>
+</body>
+</html>
